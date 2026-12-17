@@ -164,6 +164,18 @@ class Program
         Console.WriteLine($"Samma värden: {first == second}");
         Console.WriteLine($"Ändrat namn: {first == changed}");
 
+        //Konsolen skapar och visar, katalogen hämtar och projicerar, servicen använder kontraktet
+        ITrainingSessionCatalog catalog = new InMemoryTrainingSessionCatalog(sessions);
+        //ITrainingSessionCatalog catalog = new DemoTrainingSessionCatalog();
+        TrainingSessionService service = new TrainingSessionService(catalog);
+        IReadOnlyList<TrainingSessionSummary> serviceResults = service.GetUpcoming(referenceTime);
+
+        Console.WriteLine("Träningspass via service och minneskatalog");
+        foreach (TrainingSessionSummary summary in serviceResults)
+        {
+            Console.WriteLine($"{summary.Id}: {summary.SessionName} | {summary.Category} | {summary.StartsAt}:G");
+        }
+
         static void PrintItems<T>(IEnumerable<T> items)
         {
             foreach (T item in items)
