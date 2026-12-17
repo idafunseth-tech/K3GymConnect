@@ -139,6 +139,43 @@ class Program
             Console.WriteLine($"{group.Key}: {group.Count()}");
         }
 
+        List<TrainingSessionSummary> summaries = sessions
+        .Where(session => session.StartsAt >= referenceTime)
+        .OrderBy(session => session.StartsAt)
+        .Select(session => new TrainingSessionSummary(
+            session.TrainingSessionId,
+            session.SessionName,
+            session.Category,
+            session.StartsAt))
+        .ToList();
+
+        Console.WriteLine("Träningspassöversikt med records:");
+        foreach (TrainingSessionSummary summary in summaries)
+        {
+            Console.WriteLine($"{summary.Id}: {summary.SessionName} | {summary.Category} | {summary.StartsAt:g}");
+        }
+
+        TrainingSessionSummary first = new TrainingSessionSummary(
+            1, "Yoga", "Rörlighet", new DateTime(2027, 1, 15, 17, 0, 0));
+        TrainingSessionSummary second = new TrainingSessionSummary(
+            1, "Yoga", "Rörlighet", new DateTime(2027, 1, 15, 17, 0, 0));
+        TrainingSessionSummary changed = second with { SessionName = "Lugn yoga" };
+
+        Console.WriteLine($"Samma värden: {first == second}");
+        Console.WriteLine($"Ändrat namn: {first == changed}");
+
+        //Konsolen skapar och visar, katalogen hämtar och projicerar, servicen använder kontraktet
+        ITrainingSessionCatalog catalog = new InMemoryTrainingSessionCatalog(sessions);
+        //ITrainingSessionCatalog catalog = new DemoTrainingSessionCatalog();
+        TrainingSessionService service = new TrainingSessionService(catalog);
+        IReadOnlyList<TrainingSessionSummary> serviceResults = service.GetUpcoming(referenceTime);
+
+        Console.WriteLine("Träningspass via service och minneskatalog");
+        foreach (TrainingSessionSummary summary in serviceResults)
+        {
+            Console.WriteLine($"{summary.Id}: {summary.SessionName} | {summary.Category} | {summary.StartsAt}:G");
+        }
+
         static void PrintItems<T>(IEnumerable<T> items)
         {
             foreach (T item in items)
